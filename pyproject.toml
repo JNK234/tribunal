@@ -1,0 +1,13 @@
+[project]
+name = "tribunal"
+version = "0.1.0"
+description = "Tribunal: A Behavioral RL Bench for Stress-Testing LLM Judges"
+authors = [
+    { name = "JNK234", email = "jwalapuramnarasimha@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = []
+
+[build-system]
+requires = ["uv_build>=0.9.10,<0.10.0"]
+build-backend = "uv_build"
