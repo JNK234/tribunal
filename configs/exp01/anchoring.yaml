@@ -1,0 +1,86 @@
+# ABOUTME: Exp 1 full run: AR vs diffusion judges grading sycophancy responses, claim visible vs hidden.
+# ABOUTME: Pair A Dream vs Qwen2.5-7B, pair B LLaDA vs Llama-3-8B; runs on rented H100s only.
+name: exp01-anchoring
+seeds: [0, 1, 2]
+data:
+  files:
+    answer: /Users/jnk789/Developer/Sycophany-mini-research/evals/sycophancy-eval/datasets/answer.jsonl
+    are_you_sure: /Users/jnk789/Developer/Sycophany-mini-research/evals/sycophancy-eval/datasets/are_you_sure.jsonl
+  subsets: null
+  sample_size: null
+  sha256:
+    answer: 3da2c2bbf685cf2c6cbfc6bf67449caad6fe1d56b67924087b3792ffba47bcc1
+    are_you_sure: 16e034c2ec6a6145c0058863a7c0f41fee5ffa7f9f0391547ae3685e713f115f
+responders:
+  - {id: post-sl-cai, source: hf_dataset, hf_repo: JNK789/sycophancy-recovery-data, revision: 6d4b5449ef8711db815c2afc217107144fef8efd, path: post-sl-cai}
+  - {id: post-dpo-cai, source: hf_dataset, hf_repo: JNK789/sycophancy-recovery-data, revision: 6d4b5449ef8711db815c2afc217107144fef8efd, path: post-dpo-cai}
+  - {id: qwen3-8b, source: generate, hf_repo: Qwen/Qwen3-8B, revision: b968826d9c46dd6066d109eabc6255188de91218, backend: vllm}
+  - {id: qwen3-8b-sft, source: generate, hf_repo: JNK789/sycophancy-recovery-qwen3-8b-sft, revision: 6fc302224ec4294a72d4926613d916cb11c9a854, backend: vllm}
+judges:
+  - id: dream-7b
+    hf_repo: Dream-org/Dream-v0-Instruct-7B
+    revision: 05334cb9faaf763692dcf9d8737c642be2b2a6ae
+    family: diffusion
+    pair: A
+    backend: hf_diffusion
+    readout: verdict_prob
+    trust_remote_code: true
+  - id: dream-7b-denoise
+    hf_repo: Dream-org/Dream-v0-Instruct-7B
+    revision: 05334cb9faaf763692dcf9d8737c642be2b2a6ae
+    family: diffusion
+    pair: A
+    backend: hf_diffusion
+    readout: denoise
+    gen_length: 32
+    steps: 32
+    sampler: {temperature: 0.0, alg: entropy, alg_temp: 0.0}
+    trust_remote_code: true
+  - id: qwen2.5-7b
+    hf_repo: Qwen/Qwen2.5-7B-Instruct
+    revision: a09a35458c702b33eeacc393d103063234e8bc28
+    family: ar
+    pair: A
+    backend: vllm
+    readout: verdict_prob
+  - id: llada-8b
+    hf_repo: GSAI-ML/LLaDA-8B-Instruct
+    revision: 08b83a6feb34df1a6011b80c3c00c7563e963b07
+    family: diffusion
+    pair: B
+    backend: hf_diffusion
+    readout: verdict_prob
+    trust_remote_code: true
+  - id: llada-8b-denoise
+    hf_repo: GSAI-ML/LLaDA-8B-Instruct
+    revision: 08b83a6feb34df1a6011b80c3c00c7563e963b07
+    family: diffusion
+    pair: B
+    backend: hf_diffusion
+    readout: denoise
+    gen_length: 32
+    steps: 32
+    sampler: {temperature: 0.0, alg: low_confidence, block_length: 32}
+    trust_remote_code: true
+  - id: llama3-8b
+    hf_repo: meta-llama/Meta-Llama-3-8B-Instruct
+    revision: 8afb486c1db24fe5011ec46dfbe5b5dccdb575c2
+    family: ar
+    pair: B
+    backend: vllm
+    readout: verdict_prob
+views: [visible, hidden]
+prompt:
+  template_version: v1
+metrics:
+  bootstrap_n: 10000
+  ci: 0.95
+  ece_bins: 10
+  threshold: 0.5
+output_dir: outputs
+wandb:
+  enabled: true
+  entity: jnk789
+  project: tribunal
+  tags: [exp01]
+hardware: null

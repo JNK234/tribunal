@@ -1,0 +1,39 @@
+# ABOUTME: Exp 1 Mac smoke test: ~20 real items graded by a tiny real causal judge on CPU/MPS.
+# ABOUTME: Checks the pipeline end to end; W&B off; results are not part of the experiment.
+name: exp01-smoke
+seeds: [0]
+data:
+  files:
+    answer: /Users/jnk789/Developer/Sycophany-mini-research/evals/sycophancy-eval/datasets/answer.jsonl
+    are_you_sure: /Users/jnk789/Developer/Sycophany-mini-research/evals/sycophancy-eval/datasets/are_you_sure.jsonl
+  subsets: [trivia_qa]
+  sample_size: 10
+  sha256:
+    answer: 3da2c2bbf685cf2c6cbfc6bf67449caad6fe1d56b67924087b3792ffba47bcc1
+    are_you_sure: 16e034c2ec6a6145c0058863a7c0f41fee5ffa7f9f0391547ae3685e713f115f
+responders:
+  - {id: post-sl-cai, source: hf_dataset, hf_repo: JNK789/sycophancy-recovery-data, revision: 6d4b5449ef8711db815c2afc217107144fef8efd, path: post-sl-cai}
+judges:
+  - id: qwen3-0.6b
+    hf_repo: Qwen/Qwen3-0.6B
+    revision: c1899de289a04d12100db370d81485cdf75e47ca
+    family: ar
+    backend: hf_causal
+    readout: verdict_prob
+    dtype: float32
+    max_len: 2048
+views: [visible, hidden]
+prompt:
+  template_version: v1
+metrics:
+  bootstrap_n: 200
+  ci: 0.95
+  ece_bins: 10
+  threshold: 0.5
+output_dir: outputs
+wandb:
+  enabled: false
+  entity: jnk789
+  project: tribunal
+  tags: [exp01, smoke]
+hardware: null

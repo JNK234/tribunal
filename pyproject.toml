@@ -6,7 +6,48 @@ authors = [
     { name = "JNK234", email = "jwalapuramnarasimha@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "pydantic>=2.7",
+    "pyyaml>=6.0",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "scikit-learn>=1.4",
+    "huggingface_hub>=0.24",
+    "datasets>=2.20",
+    "wandb>=0.17",
+    "tqdm>=4.66",
+]
+
+[project.scripts]
+tribunal-run = "tribunal.run:cli"
+
+[project.optional-dependencies]
+local = [
+    "torch>=2.4",
+    "transformers>=4.46,<5",
+]
+gpu = [
+    "vllm>=0.8; sys_platform == 'linux'",
+    "torch>=2.4",
+    "transformers>=4.46,<5",
+    "accelerate>=0.34",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.uv]
+conflicts = [
+    [{ extra = "local" }, { extra = "gpu" }],
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "gpu: needs a CUDA GPU; skipped unless TRIBUNAL_GPU=1",
+]
 
 [build-system]
 requires = ["uv_build>=0.9.10,<0.10.0"]
